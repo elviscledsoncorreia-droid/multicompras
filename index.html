@@ -308,7 +308,7 @@
             }
 
             // Carregar vendas da nuvem
-            const { data: ventData, error: ventErr } = await supabaseClient.from('vendas').select('*').order('created_at', { ascending: false });
+            const { data: ventData, error: ventErr } = await supabaseClient.from('vendas').select('*').order('data', { ascending: false });
             if (!ventErr) {
                 ventasNube = ventData || [];
             }
@@ -623,14 +623,14 @@
 
             const tbodyVentasNube = document.getElementById('listaVentasNube');
             tbodyVentasNube.innerHTML = ventasNube.map(v => {
-                const dataVenda = new Date(v.created_at);
+                const dataVenda = new Date(v.data);
                 if (dataVenda.toDateString() === hojeStr) totalDiario += Number(v.total);
                 if (dataVenda.getMonth() === mesAtual && dataVenda.getFullYear() === anoAtual) totalMensal += Number(v.total);
                 if (dataVenda.getFullYear() === anoAtual) totalAnual += Number(v.total);
 
                 return `
                     <tr>
-                        <td>${dataVenda.toLocaleString()}</td><td>${v.pago.toUpperCase()}</td><td><b>Gs ${formatarGs(v.total)}</b></td>
+                        <td>${dataVenda.toLocaleString()}</td><td>${v.forma_pagamento.toUpperCase()}</td><td><b>Gs ${formatarGs(v.total)}</b></td>
                     </tr>
                 `;
             }).join('');
