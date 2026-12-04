@@ -516,11 +516,32 @@
             }
 
             // Salva a venda na nuvem (Supabase)
-            await supabaseClient.from('vendas').insert([{
-                total: total,
-                pago: formaPago,
-                detalhes: carrito
-            }]);
+            const { data: vendaSalva, error: vendaErr } = await supabaseClient
+                .from('vendas')
+                .insert([{
+                    total: total,
+                    forma_pagamento: formaPago,
+                    troco: formaPago === 'efectivo' ? vuelto : 0
+                }])
+                .select()
+                .single();
+
+            if (vendaErr) {
+                alert('❌ Error al guardar la venta en Supabase: ' + vendaErr.message);
+                return;
+            }
+
+            if (vendaSalva && Array.isArray(carrito) && carrito.length > 0) {
+                const itensParaInserir = carrito.map(item => ({
+                    venda_id: vendaSalva.id,
+                    produto_id: item.id,
+                    produto_nome: item.nombre,
+                    quantidade: item.cantidad,
+                    preco_unitario: item.preco,
+                    subtotal: item.subtotal
+                }));
+                await supabaseClient.from('venda_itens').insert(itensParaInserir);
+            }
             
             let comprobante = '═'.repeat(40) + '\n';
             comprobante += '        🏪 MULTI COMPRAS\n';
