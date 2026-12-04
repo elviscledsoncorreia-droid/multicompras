@@ -644,7 +644,7 @@
 
             const tbodyVentasNube = document.getElementById('listaVentasNube');
             tbodyVentasNube.innerHTML = ventasNube.map(v => {
-                const dataVenda = new Date(v.data);
+                const dataVenda = new Date(v.data.endsWith('Z') || v.data.includes('+') ? v.data : v.data + 'Z');
                 if (dataVenda.toDateString() === hojeStr) totalDiario += Number(v.total);
                 if (dataVenda.getMonth() === mesAtual && dataVenda.getFullYear() === anoAtual) totalMensal += Number(v.total);
                 if (dataVenda.getFullYear() === anoAtual) totalAnual += Number(v.total);
