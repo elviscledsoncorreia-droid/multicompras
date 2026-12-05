@@ -437,7 +437,35 @@
         function agregarAlCarrito(id) {
             if(!cajaAbierta) { alert('⚠️ Primero abre la caja'); return; }
             const producto = productos.find(p => p.id === id);
-            const item = carrito.find(i => i.id === id);
+            if(!producto) return;
+
+            const codLimpo = producto.codigo_barras ? producto.codigo_barras.toString().replace(/\D/g, '') : '';
+            const esGranel = codLimpo === '7897348205470';
+
+            if (esGranel) {
+                if(producto.quantidade < 1) { alert('Sin stock'); return; }
+                const entrada = prompt(`⚖️ ${producto.nome}\nIngrese el valor en Gs:`);
+                if (entrada === null) return;
+
+                const valorNumerico = Number(entrada.replace(/[^\d]/g, ''));
+                if (!valorNumerico || valorNumerico <= 0) {
+                    alert('⚠️ Ingrese un valor válido mayor que 0.');
+                    return;
+                }
+
+                carrito.push({
+                    id: producto.id,
+                    nombre: producto.nome,
+                    precio: valorNumerico,
+                    cantidad: 1,
+                    subtotal: valorNumerico,
+                    esGranel: true
+                });
+                renderizarCarrito();
+                return;
+            }
+
+            const item = carrito.find(i => i.id === id && !i.esGranel);
             if(item) {
                 if(item.cantidad + 1 > producto.quantidade) { alert('Stock insuficiente'); return; }
                 item.cantidad++;
