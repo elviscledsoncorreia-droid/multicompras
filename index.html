@@ -371,6 +371,21 @@
                 alert(`⚠️ Código leído: "${codigoLido}" no encontrado.`);
             }
         }
+        // ========== LEITOR FÍSICO (TECLADO + ENTER) ==========
+    document.addEventListener('keydown', function(e) {
+        if (e.key !== 'Enter') return;
+        const ativo = document.activeElement;
+        if (!ativo || ativo.tagName !== 'INPUT') return;
+        if (ativo.type === 'number' || ativo.id === 'recibido') return;
+
+        const valor = (ativo.value || '').trim();
+        const apenasNumeros = valor.replace(/\D/g, '');
+        if (apenasNumeros.length >= 6) {
+            e.preventDefault();
+            ativo.value = '';
+            encontrarEAdicionarPorCodigo(apenasNumeros);
+        }
+    });
 
         // ========== CAJA ==========
         function abrirCaja() {
