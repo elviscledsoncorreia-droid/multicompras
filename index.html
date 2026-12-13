@@ -301,7 +301,7 @@
         // ========== CARREGAR DADOS DA NUVEM ==========
         async function carregarDados() {
             // Carregar produtos
-            const { data: prodData, error: prodErr } = await supabaseClient.from('produtos').select('*').order('id', { ascending: true });
+            const { data: prodData, error: prodErr } = await supabaseClient.from('produtos').select('*').order('nome', { ascending: true });
             if (!prodErr) {
                 productos = prodData || [];
                 renderizarProductos();
