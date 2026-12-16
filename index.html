@@ -719,15 +719,46 @@
             let totalAnual = 0;
 
             const tbodyVentasNube = document.getElementById('listaVentasNube');
-            tbodyVentasNube.innerHTML = ventasNube.map(v => {
-                const dataVenda = new Date(v.data.endsWith('Z') || v.data.includes('+') ? v.data : v.data + 'Z');
-                if (dataVenda.toDateString() === hojeStr) totalDiario += Number(v.total);
-                if (dataVenda.getMonth() === mesAtual && dataVenda.getFullYear() === anoAtual) totalMensal += Number(v.total);
-                if (dataVenda.getFullYear() === anoAtual) totalAnual += Number(v.total);
+            const gruposPorDia = {};
+            const ordemDias = [];
 
-                return `
+            ventasNube.forEach(v => {
+                const dataVenda = new Date(v.data.endsWith('Z') || v.data.includes('+') ? v.data : v.data + 'Z');
+                const valorVenda = Number(v.total) || 0;
+
+                if (dataVenda.toDateString() === hojeStr) totalDiario += valorVenda;
+                if (dataVenda.getMonth() === mesAtual && dataVenda.getFullYear() === anoAtual) totalMensal += valorVenda;
+                if (dataVenda.getFullYear() === anoAtual) totalAnual += valorVenda;
+
+                const chaveDia = dataVenda.toLocaleDateString();
+                if (!gruposPorDia[chaveDia]) {
+                    gruposPorDia[chaveDia] = {
+                        itens: [],
+                        totalDia: 0
+                    };
+                    ordemDias.push(chaveDia);
+                }
+
+                gruposPorDia[chaveDia].itens.push(`
                     <tr>
-                        <td>${dataVenda.toLocaleString()}</td><td>${v.forma_pagamento.toUpperCase()}</td><td><b>Gs ${formatarGs(v.total)}</b></td>
+                        <td>${dataVenda.toLocaleString()}</td>
+                        <td>${v.forma_pagamento.toUpperCase()}</td>
+                        <td><b>Gs ${formatarGs(valorVenda)}</b></td>
+                    </tr>
+                `);
+                gruposPorDia[chaveDia].totalDia += valorVenda;
+            });
+
+            tbodyVentasNube.innerHTML = ordemDias.map(dia => {
+                const grupo = gruposPorDia[dia];
+                return `
+                    <tr style="background:#eef2f7;">
+                        <td colspan="3"><b>📅 ${dia}</b></td>
+                    </tr>
+                    ${grupo.itens.join('')}
+                    <tr style="background:#f9fafb; border-bottom: 2px solid #cbd5e1;">
+                        <td colspan="2" style="text-align:right;"><b>Total del día (${dia}):</b></td>
+                        <td><b>Gs ${formatarGs(grupo.totalDia)}</b></td>
                     </tr>
                 `;
             }).join('');
