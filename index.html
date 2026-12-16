@@ -151,7 +151,7 @@
     <div id="adminModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>🔐 Panel Administrativo y Fical</h2>
+                <h2>🔐 Panel Administrativo y Fiscal</h2>
                 <button class="close-modal" onclick="cerrarAdmin()">✖</button>
             </div>
             <div id="loginBox">
@@ -231,6 +231,11 @@
                         </div>
                     </div>
                     <h4>📜 Detalle de Ventas Registradas</h4>
+                    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+    <label style="font-size:13px;">Desde: <input type="date" id="filtroDataInicio" onchange="actualizarAdmin()" style="padding:5px;"></label>
+    <label style="font-size:13px;">Hasta: <input type="date" id="filtroDataFin" onchange="actualizarAdmin()" style="padding:5px;"></label>
+    <button type="button" onclick="limpiarFiltroVentas()" style="padding:6px 12px; cursor:pointer; border-radius:5px; border:1px solid #ccc; background:#f8f9fa;">Limpiar</button>
+</div>
                     <div style="overflow-x:auto; max-height: 350px;">
                         <table>
                             <thead><tr><th>Fecha y Hora</th><th>Forma de Pago</th><th>Total</th></tr></thead>
@@ -719,10 +724,24 @@
             let totalAnual = 0;
 
             const tbodyVentasNube = document.getElementById('listaVentasNube');
+            const dataInicioStr = document.getElementById('filtroDataInicio')?.value || '';
+            const dataFinStr = document.getElementById('filtroDataFin')?.value || '';
+
+            const ventasFiltradas = ventasNube.filter(v => {
+                const dataVenda = new Date(v.data.endsWith('Z') || v.data.includes('+') ? v.data : v.data + 'Z');
+                const ano = dataVenda.getFullYear();
+                const mes = String(dataVenda.getMonth() + 1).padStart(2, '0');
+                const dia = String(dataVenda.getDate()).padStart(2, '0');
+                const dataIsoLocal = `${ano}-${mes}-${dia}`;
+
+                if (dataInicioStr && dataIsoLocal < dataInicioStr) return false;
+                if (dataFinStr && dataIsoLocal > dataFinStr) return false;
+                return true;
+            });
             const gruposPorDia = {};
             const ordemDias = [];
 
-            ventasNube.forEach(v => {
+            ventasFiltradas.forEach(v => {
                 const dataVenda = new Date(v.data.endsWith('Z') || v.data.includes('+') ? v.data : v.data + 'Z');
                 const valorVenda = Number(v.total) || 0;
 
@@ -766,6 +785,11 @@
             document.getElementById('repDiario').innerText = `Gs ${formatarGs(totalDiario)}`;
             document.getElementById('repMensal').innerText = `Gs ${formatarGs(totalMensal)}`;
             document.getElementById('repAnual').innerText = `Gs ${formatarGs(totalAnual)}`;
+        }
+        function limpiarFiltroVentas() {
+            document.getElementById('filtroDataInicio').value = '';
+            document.getElementById('filtroDataFin').value = '';
+            actualizarAdmin();
         }
         
         async function eliminarProducto(id) {
